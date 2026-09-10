@@ -6,8 +6,6 @@ import {
   Code,
   Database,
   File,
-  Flag,
-  FlaskConical,
   Funnel,
   Gauge,
   Globe2,
@@ -27,11 +25,12 @@ import { Suspense } from "react";
 import { useGetSite } from "../../../../api/admin/hooks/useSites";
 import { Sidebar as SidebarComponents } from "../../../../components/sidebar/Sidebar";
 import { SiteSettings } from "../../../../components/SiteSettings/SiteSettings";
-import { DEMO_HOSTNAME, IS_CLOUD } from "../../../../lib/const";
+import { useAppEnv } from "../../../../hooks/useIsProduction";
+import { DEPLOYMENT, IS_CLOUD } from "../../../../lib/const";
 import { getSiteRouteContext } from "../../../../lib/siteRoute";
+import { useStripeSubscription } from "../../../../lib/subscription/useStripeSubscription";
 import { useEmbedPageOptions } from "../../utils";
 import { SiteSelector } from "./SiteSelector";
-import { useStripeSubscription } from "../../../../lib/subscription/useStripeSubscription";
 
 function SidebarContent() {
   const t = useExtracted();
@@ -39,6 +38,7 @@ function SidebarContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { embed, hideSidebar } = useEmbedPageOptions();
+  const appEnv = useAppEnv();
 
   const { data: site } = useGetSite(Number(pathname.split("/")[1]));
   const isMobileSite = site?.type === "mobile";
@@ -72,7 +72,7 @@ function SidebarContent() {
       <div className="flex flex-col p-3 border-b border-neutral-200 dark:border-neutral-800">
         <SiteSelector />
       </div>
-      <div className="flex flex-col p-3 pt-1">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 pt-1">
         <SidebarComponents.SectionHeader>
           {isMobileSite ? t("App Analytics") : t("Web Analytics")}
         </SidebarComponents.SectionHeader>
@@ -126,7 +126,7 @@ function SidebarContent() {
             icon={<Code className="w-4 h-4" />}
           />
         </div>
-        {!IS_CLOUD && (
+        {(IS_CLOUD || DEPLOYMENT) && (
           <>
             <SidebarComponents.Item
               label={t("Query")}
@@ -144,14 +144,17 @@ function SidebarContent() {
         )}
         <SidebarComponents.SectionHeader>{t("Product Analytics")}</SidebarComponents.SectionHeader>
         <div className="hidden md:block">
-          {!isMobileSite && !subscription?.planName?.startsWith("appsumo") && !isSubscriptionLoading && (
-            <SidebarComponents.Item
-              label={t("Replay")}
-              active={isActiveTab("replay")}
-              href={getTabPath("replay")}
-              icon={<Video className="w-4 h-4" />}
-            />
-          )}
+          {!isMobileSite &&
+            !subscription?.planName?.startsWith("appsumo") &&
+            !isSubscriptionLoading &&
+            appEnv !== "demo" && (
+              <SidebarComponents.Item
+                label={t("Replay")}
+                active={isActiveTab("replay")}
+                href={getTabPath("replay")}
+                icon={<Video className="w-4 h-4" />}
+              />
+            )}
         </div>
         {/* {!privateKey && (
           <SidebarComponents.Item

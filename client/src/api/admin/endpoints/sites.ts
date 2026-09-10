@@ -14,6 +14,7 @@ export type SiteResponse = {
   embedEnabled?: boolean;
   saltUserIds: boolean;
   blockBots: boolean;
+  firstPartyProxy?: boolean;
   isOwner: boolean;
   // Analytics features
   sessionReplay?: boolean;
@@ -146,11 +147,14 @@ export function updateSiteConfig(
     embedEnabled?: boolean;
     saltUserIds?: boolean;
     blockBots?: boolean;
+    firstPartyProxy?: boolean;
     excludedIPs?: string[];
     excludedCountries?: string[];
     excludedPaths?: string[];
     excludedHostnames?: string[];
     excludedUserAgents?: string[];
+    excludedASNs?: string[];
+    excludedQueryParams?: string[];
     sessionReplay?: boolean;
     webVitals?: boolean;
     trackErrors?: boolean;
