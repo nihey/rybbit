@@ -1,7 +1,22 @@
+import { EventEmitter } from "node:events";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createMcpAuthenticator, extractBearerToken } from "./auth.js";
 import { mcpRoutes, type McpRouteOptions } from "./index.js";
+
+// light-my-request's MockSocket (via fastify.inject) is an EventEmitter without
+// destroySoon. @hono/node-server — pulled in by the MCP Streamable HTTP transport —
+// schedules forceClose ~500ms after each request and calls socket.destroySoon(),
+// which becomes an uncaught exception after an otherwise green suite.
+const mockSocketProto = EventEmitter.prototype as EventEmitter & {
+  destroy?: (...args: unknown[]) => void;
+  destroySoon?: () => void;
+};
+if (typeof mockSocketProto.destroySoon !== "function") {
+  mockSocketProto.destroySoon = function destroySoon(this: typeof mockSocketProto) {
+    this.destroy?.();
+  };
+}
 
 describe("extractBearerToken", () => {
   // Must mirror the REST layer's parsing exactly (startsWith("Bearer ") +
