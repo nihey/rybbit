@@ -8,3 +8,6 @@
 client/.next
 server/dist
 shared/dist
+# Runtime DSNs and source-map upload credentials are supplied outside the image.
+**/.env*
+!**/.env.example

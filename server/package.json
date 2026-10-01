@@ -42,6 +42,7 @@
     "@react-email/components": "1.0.1",
     "@react-email/tailwind": "2.0.1",
     "@rybbit/shared": "file:../shared",
+    "@sentry/node": "10.65.0",
     "better-auth": "1.6.25",
     "dotenv": "16.5.0",
     "drizzle-orm": "0.45.2",

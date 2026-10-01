@@ -34,3 +34,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Error monitoring
+
+Sentry project: `nexus/rybbit-client` at https://sentry.nihey.org. Set
+`SENTRY_DSN` and `SENTRY_ENVIRONMENT` in the deployment environment. A blank
+DSN disables monitoring; tests never send events. Events omit request data,
+user identity, and breadcrumbs. Tracing and SDK logs are disabled.
+Set `NEXT_PUBLIC_SENTRY_DSN` at build time for browser errors. Optional source
+map uploads use a build-only `SENTRY_SELF_HOSTED_AUTH_TOKEN` with `SENTRY_URL`,
+`SENTRY_ORG`, and `SENTRY_PROJECT`. Never expose the token publicly.
+
+The ignored `.env.sentry-build` contains the self-hosted build token. Load it
+explicitly for source-map uploads; do not include it in runtime images.

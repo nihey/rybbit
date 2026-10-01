@@ -78,3 +78,14 @@ npx vitest src/utils.test.ts
 # Run tests matching a pattern
 npx vitest --grep "normalizeOrigin"
 ```
+
+## Error monitoring
+
+Sentry project: `nexus/rybbit-server` at https://sentry.nihey.org. Set
+`SENTRY_DSN` and `SENTRY_ENVIRONMENT` in the deployment environment. A blank
+DSN disables monitoring; tests never send events. Events omit request data,
+user identity, and breadcrumbs. Tracing and SDK logs are disabled.
+Fastify captures thrown server exceptions and otherwise uncaptured 5xx responses.
+Response reports contain the route template, method and status, not customer
+URLs or analytics payloads. Both single-process and cluster entrypoints initialize
+monitoring and flush before controlled exits.

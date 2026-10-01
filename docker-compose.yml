@@ -83,6 +83,8 @@ services:
       dockerfile: ./server/Dockerfile
     environment:
       - NODE_ENV=production
+      - SENTRY_DSN=${SENTRY_SERVER_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
       - CLICKHOUSE_HOST=http://clickhouse:8123
       - CLICKHOUSE_DB=${CLICKHOUSE_DB:-analytics}
       - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-frog}
@@ -126,20 +128,30 @@ services:
     build:
       context: .
       dockerfile: ./client/Dockerfile
+      secrets:
+        - SENTRY_SELF_HOSTED_AUTH_TOKEN
       args:
         NEXT_PUBLIC_BACKEND_URL: ${BACKEND_URL}
         NEXT_PUBLIC_DISABLE_SIGNUP: ${DISABLE_SIGNUP}
         NEXT_PUBLIC_DEPLOYMENT: ${DEPLOYMENT}
         NEXT_PUBLIC_LITE_DASHBOARD: ${LITE_DASHBOARD}
+        NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_CLIENT_DSN:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
     environment:
       - NODE_ENV=production
       - NEXT_PUBLIC_BACKEND_URL=${BACKEND_URL}
       - NEXT_PUBLIC_DISABLE_SIGNUP=${DISABLE_SIGNUP}
       - NEXT_PUBLIC_DEPLOYMENT=${DEPLOYMENT}
       - NEXT_PUBLIC_LITE_DASHBOARD=${LITE_DASHBOARD}
+      - SENTRY_DSN=${SENTRY_CLIENT_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
     depends_on:
       - backend
     restart: unless-stopped
+
+secrets:
+  SENTRY_SELF_HOSTED_AUTH_TOKEN:
+    file: ${SENTRY_BUILD_TOKEN_FILE:-/dev/null}
 
 volumes:
   clickhouse-data:

@@ -1,3 +1,4 @@
+import { captureServerError, flushSentry, registerErrorMonitoring } from "./lib/sentry.js";
 import cluster from "node:cluster";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
@@ -328,6 +329,7 @@ const server = Fastify({
 });
 
 registerRequestLogging(server);
+registerErrorMonitoring(server);
 registerApiErrorResponses(server);
 
 server.register(cors, {
@@ -701,6 +703,8 @@ const start = async () => {
       });
     }
   } catch (err) {
+    captureServerError(err);
+    await flushSentry();
     server.log.error(err);
     process.exit(1);
   }
@@ -734,12 +738,15 @@ const shutdown = async (signal: string) => {
     // Identity backfills are buffered for several minutes to keep mutation
     // submissions rare; without this, a deploy drops whatever is still pending.
     await identityBackfillQueue.drainCompletely();
+    await flushSentry();
 
     // Clear the timeout since we're done
     clearTimeout(forceExitTimeout);
 
     process.exit(0);
   } catch (error) {
+    captureServerError(error);
+    await flushSentry();
     server.log.error(error, "Error during shutdown");
     clearTimeout(forceExitTimeout);
     process.exit(1);

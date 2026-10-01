@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin({
@@ -24,4 +25,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withSentryConfig(withNextIntl(nextConfig), {
+  sentryUrl: process.env.SENTRY_URL || "https://sentry.nihey.org",
+  org: process.env.SENTRY_ORG || "nexus",
+  project: process.env.SENTRY_PROJECT || "rybbit-client",
+  authToken: process.env.SENTRY_SELF_HOSTED_AUTH_TOKEN || "",
+  silent: true,
+  sourcemaps: { disable: !process.env.SENTRY_SELF_HOSTED_AUTH_TOKEN },
+  telemetry: false,
+});

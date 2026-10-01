@@ -1,3 +1,4 @@
+import { captureServerError, flushSentry } from "./lib/sentry.js";
 import cluster from "node:cluster";
 import { initializeClickhouse } from "./db/clickhouse/clickhouse.js";
 import { initPostgres } from "./db/postgres/initPostgres.js";
@@ -11,12 +12,16 @@ import { weeklyReportService } from "./services/weekyReports/weeklyReportService
 
 const logger = createServiceLogger("cluster");
 
-process.on("uncaughtException", error => {
+process.on("uncaughtException", async error => {
+  captureServerError(error);
+  await flushSentry();
   logger.error({ err: error }, "Uncaught exception in cluster process");
   process.exit(1);
 });
 
-process.on("unhandledRejection", reason => {
+process.on("unhandledRejection", async reason => {
+  captureServerError(reason);
+  await flushSentry();
   logger.error({ err: reason }, "Unhandled rejection in cluster process");
   process.exit(1);
 });
@@ -38,6 +43,8 @@ if (workerCount === 0) {
     await Promise.all([initializeClickhouse(), initPostgres()]);
     logger.info("Database initialization complete");
   } catch (error) {
+    captureServerError(error);
+    await flushSentry();
     logger.error({ err: error }, "Primary process failed during database initialization");
     process.exit(1);
   }
@@ -141,6 +148,7 @@ if (workerCount === 0) {
     }
 
     await Promise.all(workerExitPromises);
+    await flushSentry();
     logger.info("All workers exited");
 
     clearTimeout(forceExitTimeout);

@@ -90,3 +90,7 @@ For most server changes, run:
 2. `npm run test:run`
 
 Run targeted Vitest files while iterating, for example `npx vitest run src/utils.test.ts`.
+
+Sentry error monitoring is optional. Preserve request/user/breadcrumb/extra omission and private URL redaction
+and never attach analytics ingestion bodies, site credentials, or replay data.
+See README.md and `.env.example` for build/runtime variables.

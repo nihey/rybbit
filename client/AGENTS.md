@@ -87,3 +87,7 @@ For most client changes, run:
 2. `npx tsc --noEmit`
 
 Run `npm run build` for route, config, bundling, or Next.js behavior changes.
+
+Sentry error monitoring is optional. Preserve request/user/breadcrumb/extra omission and private URL redaction
+and never attach analytics ingestion bodies, site credentials, or replay data.
+See README.md and `.env.example` for build/runtime variables.

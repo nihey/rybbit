@@ -136,3 +136,16 @@ See how Rybbit compares to other analytics solutions:
 ## ⭐ Star History
 
 [![Star History Chart](https://star-history.dera.page/svg?repos=rybbit-io/rybbit&type=Date)](https://star-history.dera.page/#rybbit-io/rybbit&Date)
+
+## Self-hosted Sentry configuration
+
+The self-hosted Compose stack accepts `SENTRY_SERVER_DSN`,
+`SENTRY_CLIENT_DSN`, and `SENTRY_ENVIRONMENT` (default `production`). The client
+DSN/environment also reach the Next.js Docker builder. Rebuild the image when
+changing browser configuration. Build-only source map tokens must not be
+placed in Docker image ENV.
+
+For Compose source-map uploads, set `SENTRY_BUILD_TOKEN_FILE` to a host-only file
+containing the Nexus CI token (mode `0600`). Compose mounts it only during the
+client build; the default `/dev/null` leaves uploads disabled. Never pass the token
+as a Docker build argument or runtime environment variable.
