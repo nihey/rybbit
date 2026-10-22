@@ -28,3 +28,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `PRODUCT.md` (repo root) — strategic design context: register (`product`), users, purpose, brand personality, anti-references, and design principles. Read it before frontend/design work.
 - `DESIGN.md` (repo root) — visual system: color tokens, typography, components, layout. The source of truth for visual decisions.
 - The `/impeccable` skill reads both files before any design task.
+
+## Node runtime security
+
+The source Compose deployment uses `pull_policy: build` for the backend and client
+so deployments rebuild the pinned Dockerfiles instead of reusing upstream images.
+
+Container builds use Node.js 24.22.1 or a newer security patch in the same major to address CVE-2026-111497. Keep exact patched image tags and local runtime pins aligned. Rebuild and redeploy every affected image; restarting an existing image does not update Node.

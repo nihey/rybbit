@@ -77,6 +77,7 @@ services:
 
   backend:
     image: ghcr.io/rybbit-io/rybbit-backend:${IMAGE_TAG:-latest}
+    pull_policy: build
     container_name: backend
     build:
       context: .
@@ -124,6 +125,7 @@ services:
 
   client:
     image: ghcr.io/rybbit-io/rybbit-client:${IMAGE_TAG:-latest}
+    pull_policy: build
     container_name: client
     build:
       context: .
