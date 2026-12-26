@@ -1,6 +1,6 @@
 "use client";
 
-import { useMeasure, useMediaQuery } from "@uidotdev/usehooks";
+import { useMeasure } from "@uidotdev/usehooks";
 import { Video } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { ReplayBreadcrumbs } from "@/components/replay/ReplayBreadcrumbs";
 import { ReplayPlayer } from "@/components/replay/player/ReplayPlayer";
 import { ReplayDrawer } from "@/components/Sessions/ReplayDrawer";
 import { useReplayStore } from "@/components/replay/replayStore";
+import useMediaQuery from "@/components/ui/hooks/useMediaQuery";
 import { useSetPageTitle } from "../../../hooks/useSetPageTitle";
 import { SESSION_REPLAY_PAGE_FILTERS } from "../../../lib/filterGroups";
 import { SubHeader } from "../components/SubHeader/SubHeader";
@@ -20,10 +21,13 @@ import { ReplayList } from "./components/ReplayList";
 import { useAppEnv } from "../../../hooks/useIsProduction";
 
 export default function SessionReplayPage() {
-  const t = useExtracted();
   useSetPageTitle("Session Replay");
   const appEnv = useAppEnv();
-  if (appEnv === "demo") return null;
+  return appEnv === "demo" ? null : <SessionReplayContent />;
+}
+
+function SessionReplayContent() {
+  const t = useExtracted();
 
   const { minDuration, sessionId } = useReplayStore(
     useShallow(s => ({ minDuration: s.minDuration, sessionId: s.sessionId }))
