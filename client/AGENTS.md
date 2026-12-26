@@ -57,6 +57,8 @@ Use `buildApiParams()` for analytics requests that depend on time range, timezon
 
 ## UI And State
 
+Use the local `@/components/ui/hooks/useMediaQuery` for responsive routes such as replay. Server rendering and initial hydration must agree before the browser resolves its viewport.
+
 - Prefer existing Shadcn primitives and shared components before adding new UI abstractions.
 - Use Lucide icons for icon buttons when an icon exists.
 - Keep dark mode as the default assumption; styles use class-based theme variables.
